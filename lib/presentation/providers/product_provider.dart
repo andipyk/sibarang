@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/product.dart';
 import '../../data/repositories/product_repository.dart';
 import '../../data/datasources/local/local_product_datasource.dart';
-import '../../data/datasources/remote/mock_api_client.dart';
-import '../../core/database/app_database.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import '../providers/auth_provider.dart';
 

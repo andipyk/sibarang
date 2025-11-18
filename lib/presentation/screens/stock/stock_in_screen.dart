@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' hide Column;
 import '../../providers/product_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../../core/models/product.dart';
 import '../../../core/models/stock_movement.dart';
-import '../../../core/database/app_database.dart';
+import '../../../core/database/app_database.dart' hide Product;
 import 'dart:math';
 
 class StockInScreen extends ConsumerStatefulWidget {

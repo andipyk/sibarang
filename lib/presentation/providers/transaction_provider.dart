@@ -2,10 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/transaction.dart';
 import '../../data/repositories/transaction_repository.dart';
 import '../../data/datasources/local/local_transaction_datasource.dart';
-import '../../data/datasources/remote/mock_api_client.dart';
-import '../../core/database/app_database.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import '../providers/auth_provider.dart';
+import '../providers/product_provider.dart';
 
 final transactionRepositoryProvider = Provider<TransactionRepository>((ref) {
   return TransactionRepository(

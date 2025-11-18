@@ -4,7 +4,7 @@ part 'product.freezed.dart';
 part 'product.g.dart';
 
 @freezed
-class Product with _$Product {
+abstract class Product with _$Product {
   const factory Product({
     required String id,
     required String name,
@@ -25,7 +25,7 @@ class Product with _$Product {
 }
 
 @freezed
-class ProductUnit with _$ProductUnit {
+abstract class ProductUnit with _$ProductUnit {
   const factory ProductUnit({
     required String id,
     required String productId,
@@ -38,7 +38,7 @@ class ProductUnit with _$ProductUnit {
 }
 
 @freezed
-class ProductPrice with _$ProductPrice {
+abstract class ProductPrice with _$ProductPrice {
   const factory ProductPrice({
     required String id,
     required String productId,

@@ -8,7 +8,7 @@ import '../../providers/sync_provider.dart';
 import '../../widgets/sync_status_indicator.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../core/models/transaction.dart';
-import '../../../core/database/app_database.dart';
+import '../../../core/models/product.dart';
 import 'dart:math';
 
 class PosScreen extends ConsumerStatefulWidget {

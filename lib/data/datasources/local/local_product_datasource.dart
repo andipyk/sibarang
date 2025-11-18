@@ -1,4 +1,5 @@
-import '../../../core/database/app_database.dart';
+import 'package:drift/drift.dart';
+import '../../../core/database/app_database.dart' hide Product, ProductUnit, ProductPrice;
 import '../../../core/models/product.dart';
 
 class LocalProductDatasource {

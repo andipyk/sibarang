@@ -1,4 +1,5 @@
-import '../../../core/database/app_database.dart';
+import 'package:drift/drift.dart';
+import '../../../core/database/app_database.dart' hide Transaction, TransactionItem;
 import '../../../core/models/transaction.dart';
 
 class LocalTransactionDatasource {

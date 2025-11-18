@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' hide Column;
 import '../../providers/product_provider.dart';
-import '../../../core/database/app_database.dart';
+import '../../providers/auth_provider.dart';
 import '../../../core/utils/date_formatter.dart';
 
 class StockCardScreen extends ConsumerStatefulWidget {

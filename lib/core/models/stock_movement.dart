@@ -10,7 +10,7 @@ enum MovementType {
 }
 
 @freezed
-class StockMovement with _$StockMovement {
+abstract class StockMovement with _$StockMovement {
   const factory StockMovement({
     required String id,
     required String productId,

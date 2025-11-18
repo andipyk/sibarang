@@ -16,7 +16,7 @@ enum SyncStatus {
 }
 
 @freezed
-class Transaction with _$Transaction {
+abstract class Transaction with _$Transaction {
   const factory Transaction({
     required String id,
     required String userId,
@@ -34,7 +34,7 @@ class Transaction with _$Transaction {
 }
 
 @freezed
-class TransactionItem with _$TransactionItem {
+abstract class TransactionItem with _$TransactionItem {
   const factory TransactionItem({
     required String id,
     required String transactionId,

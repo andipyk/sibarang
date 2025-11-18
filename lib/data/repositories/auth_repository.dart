@@ -2,7 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:drift/drift.dart';
 import '../../core/models/user.dart';
 import '../datasources/remote/mock_api_client.dart';
-import '../../core/database/app_database.dart';
+import '../../core/database/app_database.dart' hide User;
 
 class AuthRepository {
   final MockApiClient _apiClient;

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/user.dart';
 import '../../data/repositories/auth_repository.dart';
-import '../../core/database/app_database.dart';
+import '../../core/database/app_database.dart' hide User;
 import '../../data/datasources/remote/mock_api_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
