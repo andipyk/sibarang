@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/models/user.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../widgets/bottom_nav_bar.dart';
 import '../../widgets/sync_status_indicator.dart';
+import '../../widgets/common/app_card.dart';
+import '../../widgets/common/app_button.dart';
 import '../products/product_list_screen.dart';
 import '../pos/pos_screen.dart';
 import '../reports/stock_card_screen.dart';
 import '../settings/settings_screen.dart';
+import '../stock/stock_in_screen.dart';
 import '../../../core/utils/currency_formatter.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -42,6 +46,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
   }
 
+  void _navigateToScreen(Widget screen) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => screen),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authStateProvider).value;
@@ -72,90 +83,105 @@ class HomeContent extends ConsumerWidget {
     final isOwner = user?.role == UserRole.owner;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Today's Data Card
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Data hari ini',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const Icon(Icons.visibility),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  if (isOwner) ...[
-                    _buildMetricItem('Stok Masuk', '0', Colors.green),
-                    _buildMetricItem('Stok Keluar', '0', Colors.red),
-                    _buildMetricItem('Omset', CurrencyFormatter.format(0), Colors.black),
-                    _buildMetricItem('Untung', CurrencyFormatter.format(0), Colors.black),
-                  ] else ...[
-                    _buildMetricItem('Stok Masuk', '0', Colors.green),
-                    _buildMetricItem('Stok Keluar', '0', Colors.red),
-                  ],
-                  const SizedBox(height: 16),
-                  if (isOwner)
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          // Navigate to reports
-                        },
-                        icon: const Icon(Icons.arrow_forward),
-                        label: const Text('Lihat Laporan'),
-                      ),
+          AppCard(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Data hari ini',
+                      style: AppTextStyles.h4,
                     ),
+                    const Icon(
+                      Icons.visibility,
+                      color: AppColors.textSecondary,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                if (isOwner) ...[
+                  _buildMetricItem('Stok Masuk', '0', AppColors.stockIn),
+                  _buildMetricItem('Stok Keluar', '0', AppColors.stockOut),
+                  _buildMetricItem('Omset', CurrencyFormatter.format(0), AppColors.textPrimary),
+                  _buildMetricItem('Untung', CurrencyFormatter.format(0), AppColors.textPrimary),
+                ] else ...[
+                  _buildMetricItem('Stok Masuk', '0', AppColors.stockIn),
+                  _buildMetricItem('Stok Keluar', '0', AppColors.stockOut),
                 ],
-              ),
+                const SizedBox(height: AppSpacing.md),
+                if (isOwner)
+                  AppButton(
+                    label: 'Lihat Laporan',
+                    icon: Icons.arrow_forward,
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const StockCardScreen(),
+                        ),
+                      );
+                    },
+                    variant: AppButtonVariant.primary,
+                    isFullWidth: true,
+                  ),
+              ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpacing.lg),
           // Quick Actions Grid
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
+            crossAxisSpacing: AppSpacing.md,
+            mainAxisSpacing: AppSpacing.md,
             children: [
               _buildQuickAction(
                 context,
                 'Stok Masuk',
                 Icons.arrow_downward,
-                Colors.green,
+                AppColors.stockIn,
                 () {
-                  // Navigate to stock in
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const StockInScreen(),
+                    ),
+                  );
                 },
               ),
               _buildQuickAction(
                 context,
                 'Kasir/POS',
                 Icons.point_of_sale,
-                Colors.blue,
+                AppColors.primary,
                 () {
-                  // Navigate to POS
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const PosScreen(),
+                    ),
+                  );
                 },
               ),
               _buildQuickAction(
                 context,
                 'Audit',
                 Icons.checklist,
-                Colors.orange,
+                AppColors.warning,
                 () {
-                  // Navigate to audit
+                  // Navigate to audit (to be implemented)
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Fitur Audit akan segera hadir')),
+                  );
                 },
               ),
               if (isOwner) ...[
@@ -163,27 +189,36 @@ class HomeContent extends ConsumerWidget {
                   context,
                   'Staff',
                   Icons.people,
-                  Colors.purple,
+                  AppColors.secondary,
                   () {
-                    // Navigate to staff management
+                    // Navigate to staff management (to be implemented)
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Fitur Staff Management akan segera hadir')),
+                    );
                   },
                 ),
                 _buildQuickAction(
                   context,
                   'Pengeluaran',
                   Icons.payments,
-                  Colors.purple,
+                  AppColors.secondary,
                   () {
-                    // Navigate to expenses
+                    // Navigate to expenses (to be implemented)
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Fitur Pengeluaran akan segera hadir')),
+                    );
                   },
                 ),
                 _buildQuickAction(
                   context,
                   'Kontak',
                   Icons.contacts,
-                  Colors.purple,
+                  AppColors.secondary,
                   () {
-                    // Navigate to contacts
+                    // Navigate to contacts (to be implemented)
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Fitur Kontak akan segera hadir')),
+                    );
                   },
                 ),
               ],
@@ -196,14 +231,17 @@ class HomeContent extends ConsumerWidget {
 
   Widget _buildMetricItem(String label, String value, Color color) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
+          Text(
+            label,
+            style: AppTextStyles.bodyMedium,
+          ),
           Text(
             value,
-            style: TextStyle(
+            style: AppTextStyles.bodyMedium.copyWith(
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -222,24 +260,23 @@ class HomeContent extends ConsumerWidget {
   ) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppRadius.md),
       child: Container(
         decoration: BoxDecoration(
           color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: color.withOpacity(0.3)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: color, size: 32),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               label,
-              style: TextStyle(
+              style: AppTextStyles.bodySmall.copyWith(
                 color: color,
                 fontWeight: FontWeight.w500,
-                fontSize: 12,
               ),
               textAlign: TextAlign.center,
             ),

@@ -1,8 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
+import '../../../core/theme/app_theme.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/common/app_text_field.dart';
+import '../../widgets/common/app_card.dart';
+import '../../widgets/common/app_button.dart';
+import '../../widgets/common/app_dialog.dart';
+import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/error_state.dart';
+import '../../widgets/product/product_list_item.dart';
 import '../../../core/models/product.dart';
 import '../../../core/models/stock_movement.dart';
 import '../../../core/database/app_database.dart' hide Product;
@@ -136,134 +145,134 @@ class _StockInScreenState extends ConsumerState<StockInScreen> {
         title: const Text('Stok Masuk'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Product Search
-            TextField(
+            AppTextField(
               controller: _searchController,
-              decoration: const InputDecoration(
-                hintText: 'Cari barang...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+              hintText: 'Cari barang...',
+              prefixIcon: Icons.search,
               onChanged: (value) {
                 ref.read(productSearchProvider.notifier).state = value;
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.md),
             // Product List
             SizedBox(
               height: 200,
               child: productsAsync.when(
                 data: (products) {
                   if (products.isEmpty) {
-                    return const Center(child: Text('Tidak ada barang'));
+                    return const EmptyState(
+                      icon: Icons.inventory_2,
+                      title: 'Tidak ada barang',
+                      message: 'Coba cari dengan kata kunci lain',
+                    );
                   }
                   return ListView.builder(
                     itemCount: products.length,
                     itemBuilder: (context, index) {
                       final product = products[index];
-                      return ListTile(
-                        title: Text(product.name),
-                        subtitle: Text(product.category ?? ''),
+                      return ProductListItem(
+                        product: product,
                         onTap: () => _selectProduct(product),
                       );
                     },
                   );
                 },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Center(child: Text('Error: $error')),
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Selected Product Info
-            if (_selectedProduct != null) ...[
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _selectedProduct!.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text('Satuan: $_selectedUnit'),
-                    ],
-                  ),
+                loading: () => const Center(child: LoadingIndicator()),
+                error: (error, stack) => ErrorState(
+                  message: error.toString(),
+                  onRetry: () {
+                    ref.refresh(filteredProductsProvider);
+                  },
                 ),
               ),
-              const SizedBox(height: 16),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            // Selected Product Info
+            if (_selectedProduct != null) ...[
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _selectedProduct!.name,
+                      style: AppTextStyles.h5,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      'Satuan: $_selectedUnit',
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               // Quantity
-              TextField(
+              AppTextField(
                 controller: _quantityController,
+                labelText: 'Kuantitas ($_selectedUnit)',
                 keyboardType: _selectedProduct!.allowDecimal
                     ? const TextInputType.numberWithOptions(decimal: true)
                     : TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Kuantitas ($_selectedUnit)',
-                  border: const OutlineInputBorder(),
-                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.md),
               // Expiry Date (if required)
               if (_selectedProduct!.trackExpiry) ...[
-                ListTile(
-                  title: const Text('Tanggal Kadaluwarsa'),
-                  subtitle: Text(_expiryDate == null
-                      ? 'Pilih tanggal'
-                      : _expiryDate!.toString().split(' ')[0]),
-                  trailing: const Icon(Icons.calendar_today),
-                  onTap: () async {
-                    final date = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 3650)),
-                    );
-                    if (date != null) {
-                      setState(() {
-                        _expiryDate = date;
-                      });
-                    }
-                  },
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Tanggal Kadaluwarsa'),
+                    subtitle: Text(
+                      _expiryDate == null
+                          ? 'Pilih tanggal'
+                          : _expiryDate!.toString().split(' ')[0],
+                      style: AppTextStyles.bodyMedium,
+                    ),
+                    trailing: const Icon(Icons.calendar_today),
+                    onTap: () async {
+                      final date = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 3650)),
+                      );
+                      if (date != null) {
+                        setState(() {
+                          _expiryDate = date;
+                        });
+                      }
+                    },
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
               ],
               // Batch Number (if required)
               if (_selectedProduct!.trackBatch) ...[
-                TextField(
+                AppTextField(
                   controller: _batchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nomor Batch',
-                    border: OutlineInputBorder(),
-                  ),
+                  labelText: 'Nomor Batch',
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
               ],
               // Notes
-              TextField(
+              AppTextField(
                 controller: _notesController,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan (opsional)',
-                  border: OutlineInputBorder(),
-                ),
+                labelText: 'Catatan (opsional)',
                 maxLines: 3,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               // Save Button
-              ElevatedButton(
+              AppButton(
+                label: 'Simpan Stok Masuk',
                 onPressed: _saveStockIn,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text('Simpan Stok Masuk'),
+                variant: AppButtonVariant.primary,
+                isFullWidth: true,
               ),
             ],
           ],
@@ -280,8 +289,8 @@ class _UnitSelectionDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Pilih Satuan'),
+    return AppDialog(
+      title: 'Pilih Satuan',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: units.map((unit) {

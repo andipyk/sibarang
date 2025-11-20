@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../providers/product_provider.dart';
+import '../../widgets/common/app_card.dart';
+import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/common/error_state.dart';
+import '../../widgets/product/price_display.dart';
 import '../../../core/utils/currency_formatter.dart';
 import 'product_form_screen.dart';
 
@@ -43,124 +48,155 @@ class ProductDetailScreen extends ConsumerWidget {
           }
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        style: AppTextStyles.h3,
+                      ),
+                      if (product.category != null) ...[
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
-                          product.name,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          'Kategori: ${product.category}',
+                          style: AppTextStyles.bodyMedium,
                         ),
-                        if (product.category != null) ...[
-                          const SizedBox(height: 8),
-                          Text('Kategori: ${product.category}'),
-                        ],
-                        if (product.sku != null) ...[
-                          const SizedBox(height: 4),
-                          Text('SKU: ${product.sku}'),
-                        ],
-                        if (product.barcode != null) ...[
-                          const SizedBox(height: 4),
-                          Text('Barcode: ${product.barcode}'),
-                        ],
                       ],
-                    ),
+                      if (product.sku != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'SKU: ${product.sku}',
+                          style: AppTextStyles.bodySmall,
+                        ),
+                      ],
+                      if (product.barcode != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Barcode: ${product.barcode}',
+                          style: AppTextStyles.bodySmall,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Stok',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Stok',
+                        style: AppTextStyles.h5,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      stockAsync.when(
+                        data: (stock) => Text(
+                          '$stock ${product.baseUnit}',
+                          style: AppTextStyles.h4.copyWith(
+                            color: AppColors.primary,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        stockAsync.when(
-                          data: (stock) => Text(
-                            '$stock ${product.baseUnit}',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue,
-                            ),
+                        loading: () => const LoadingIndicator(),
+                        error: (_, __) => Text(
+                          'Error',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.error,
                           ),
-                          loading: () => const CircularProgressIndicator(),
-                          error: (_, __) => const Text('Error'),
                         ),
-                        const SizedBox(height: 8),
-                        Text('Satuan Dasar: ${product.baseUnit}'),
-                        Text('Izinkan Desimal: ${product.allowDecimal ? "Ya" : "Tidak"}'),
-                        if (product.trackExpiry)
-                          const Text('Lacak Expiry: Ya'),
-                        if (product.trackBatch)
-                          const Text('Lacak Batch: Ya'),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'Satuan Dasar: ${product.baseUnit}',
+                        style: AppTextStyles.bodyMedium,
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Izinkan Desimal: ${product.allowDecimal ? "Ya" : "Tidak"}',
+                        style: AppTextStyles.bodyMedium,
+                      ),
+                      if (product.trackExpiry) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Lacak Expiry: Ya',
+                          style: AppTextStyles.bodyMedium,
+                        ),
                       ],
-                    ),
+                      if (product.trackBatch) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          'Lacak Batch: Ya',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Harga Jual',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        pricesAsync.when(
-                          data: (prices) {
-                            if (prices.isEmpty) {
-                              return const Text('Belum ada harga');
-                            }
-                            return Column(
-                              children: prices.map((price) {
-                                return ListTile(
-                                  title: Text(price.unitName),
-                                  trailing: Text(
-                                    CurrencyFormatter.format(price.price),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                );
-                              }).toList(),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Harga Jual',
+                        style: AppTextStyles.h5,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      pricesAsync.when(
+                        data: (prices) {
+                          if (prices.isEmpty) {
+                            return Text(
+                              'Belum ada harga',
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             );
-                          },
-                          loading: () => const CircularProgressIndicator(),
-                          error: (_, __) => const Text('Error'),
+                          }
+                          return Column(
+                            children: prices.map((price) {
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(
+                                  price.unitName,
+                                  style: AppTextStyles.bodyMedium,
+                                ),
+                                trailing: PriceDisplay(
+                                  price: price.price,
+                                  style: AppTextStyles.bodyMedium,
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                        loading: () => const LoadingIndicator(),
+                        error: (_, __) => Text(
+                          'Error',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.error,
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(child: Text('Error: $error')),
+        loading: () => const Center(child: LoadingIndicator()),
+        error: (error, stack) => ErrorState(
+          message: error.toString(),
+          onRetry: () {
+            ref.refresh(productProvider(productId));
+          },
+        ),
       ),
     );
   }

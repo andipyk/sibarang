@@ -1,4 +1,3 @@
-import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/models/product.dart';
 import '../data/repositories/product_repository.dart';
 

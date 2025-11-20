@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../providers/product_provider.dart';
+import '../../widgets/common/app_text_field.dart';
+import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/error_state.dart';
+import '../../widgets/product/product_list_item.dart';
 import 'product_form_screen.dart';
 import 'product_detail_screen.dart';
 
@@ -37,13 +43,10 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: TextField(
-              decoration: const InputDecoration(
-                hintText: 'Cari barang...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: AppTextField(
+              hintText: 'Cari barang...',
+              prefixIcon: Icons.search,
               onChanged: (value) {
                 ref.read(productSearchProvider.notifier).state = value;
               },
@@ -53,25 +56,22 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
             child: productsAsync.when(
               data: (products) {
                 if (products.isEmpty) {
-                  return const Center(
-                    child: Text('Tidak ada barang'),
+                  return EmptyState(
+                    icon: Icons.inventory_2,
+                    title: 'Tidak ada barang',
+                    message: searchQuery.isEmpty
+                        ? 'Mulai dengan menambahkan barang baru'
+                        : 'Tidak ada barang yang sesuai dengan pencarian',
                   );
                 }
                 return ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                   itemCount: products.length,
                   itemBuilder: (context, index) {
                     final product = products[index];
-                    return ListTile(
-                      title: Text(product.name),
-                      subtitle: Text(
-                        product.category ?? 'Tanpa kategori',
-                      ),
-                      trailing: Text(
-                        product.baseUnit,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                    return ProductListItem(
+                      product: product,
+                      stockText: '${product.initialStock} ${product.baseUnit}',
                       onTap: () {
                         Navigator.push(
                           context,
@@ -87,10 +87,13 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                 );
               },
               loading: () => const Center(
-                child: CircularProgressIndicator(),
+                child: LoadingIndicator(),
               ),
-              error: (error, stack) => Center(
-                child: Text('Error: $error'),
+              error: (error, stack) => ErrorState(
+                message: error.toString(),
+                onRetry: () {
+                  ref.refresh(filteredProductsProvider);
+                },
               ),
             ),
           ),

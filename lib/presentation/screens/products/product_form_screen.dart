@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
 import '../../../core/models/product.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../providers/product_provider.dart';
+import '../../widgets/common/app_text_field.dart';
+import '../../widgets/common/app_card.dart';
+import '../../widgets/common/app_button.dart';
+import '../../widgets/common/app_dialog.dart';
 
 class ProductFormScreen extends ConsumerStatefulWidget {
   final Product? product;
@@ -170,199 +175,221 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         title: Text(widget.product == null ? 'Tambah Barang' : 'Edit Barang'),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Basic Info
-              const Text(
-                'Informasi Dasar',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Nama Barang',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Nama barang tidak boleh kosong';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _skuController,
-                decoration: const InputDecoration(
-                  labelText: 'SKU',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _barcodeController,
-                decoration: const InputDecoration(
-                  labelText: 'Barcode',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _categoryController,
-                decoration: const InputDecoration(
-                  labelText: 'Kategori',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 24),
-              
-              // Satuan & Stok
-              const Text(
-                'Satuan & Stok',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _baseUnitController,
-                decoration: const InputDecoration(
-                  labelText: 'Satuan Dasar',
-                  hintText: 'Pcs, Meter, Gram',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Satuan dasar tidak boleh kosong';
-                  }
-                  return null;
-                },
-                onChanged: (value) {
-                  if (_prices.isEmpty && value.isNotEmpty) {
-                    _addBaseUnitPrice();
-                  }
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _initialStockController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Stok Awal',
-                  border: OutlineInputBorder(),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Stok awal tidak boleh kosong';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              CheckboxListTile(
-                title: const Text('Izinkan Kuantitas Desimal'),
-                value: _allowDecimal,
-                onChanged: (value) {
-                  setState(() {
-                    _allowDecimal = value ?? false;
-                  });
-                },
-              ),
-              const SizedBox(height: 24),
-              
-              // Harga Jual
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Harga Jual',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  TextButton.icon(
-                    onPressed: _addPrice,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah Harga'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ..._prices.asMap().entries.map((entry) {
-                final index = entry.key;
-                final price = entry.value;
-                return Card(
-                  child: ListTile(
-                    title: Text(price.unitName),
-                    subtitle: Text('Rp ${price.price.toStringAsFixed(0)}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.edit),
-                      onPressed: () {
-                        // Edit price dialog
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Informasi Dasar',
+                      style: AppTextStyles.h5,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _nameController,
+                      labelText: 'Nama Barang',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Nama barang tidak boleh kosong';
+                        }
+                        return null;
                       },
                     ),
-                  ),
-                );
-              }),
-              const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _skuController,
+                      labelText: 'SKU',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _barcodeController,
+                      labelText: 'Barcode',
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _categoryController,
+                      labelText: 'Kategori',
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              
+              // Satuan & Stok
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Satuan & Stok',
+                      style: AppTextStyles.h5,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _baseUnitController,
+                      labelText: 'Satuan Dasar',
+                      hintText: 'Pcs, Meter, Gram',
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Satuan dasar tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                      onChanged: (value) {
+                        if (_prices.isEmpty && value.isNotEmpty) {
+                          _addBaseUnitPrice();
+                        }
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    AppTextField(
+                      controller: _initialStockController,
+                      labelText: 'Stok Awal',
+                      keyboardType: TextInputType.number,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Stok awal tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    CheckboxListTile(
+                      title: const Text('Izinkan Kuantitas Desimal'),
+                      value: _allowDecimal,
+                      onChanged: (value) {
+                        setState(() {
+                          _allowDecimal = value ?? false;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              
+              // Harga Jual
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Harga Jual',
+                          style: AppTextStyles.h5,
+                        ),
+                        TextButton.icon(
+                          onPressed: _addPrice,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Tambah Harga'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ..._prices.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final price = entry.value;
+                      return AppCard(
+                        margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(price.unitName),
+                          subtitle: Text('Rp ${price.price.toStringAsFixed(0)}'),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.edit),
+                            onPressed: () {
+                              // Edit price dialog
+                            },
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
               
               // Konversi Satuan
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Konversi Satuan',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  TextButton.icon(
-                    onPressed: _addUnit,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tambah Satuan'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              ..._units.map((unit) => Card(
-                child: ListTile(
-                  title: Text(unit.name),
-                  subtitle: Text('1 ${unit.name} = ${unit.conversionFactor} ${_baseUnitController.text}'),
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Konversi Satuan',
+                          style: AppTextStyles.h5,
+                        ),
+                        TextButton.icon(
+                          onPressed: _addUnit,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Tambah Satuan'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    ..._units.map((unit) => AppCard(
+                      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(unit.name),
+                        subtitle: Text('1 ${unit.name} = ${unit.conversionFactor} ${_baseUnitController.text}'),
+                      ),
+                    )),
+                  ],
                 ),
-              )),
-              const SizedBox(height: 24),
+              ),
+              const SizedBox(height: AppSpacing.md),
               
               // Fitur Opsional
-              ExpansionTile(
-                title: const Text('Pengaturan Lanjutan (Opsional)'),
-                children: [
-                  CheckboxListTile(
-                    title: const Text('Lacak Tanggal Kadaluwarsa'),
-                    value: _trackExpiry,
-                    onChanged: (value) {
-                      setState(() {
-                        _trackExpiry = value ?? false;
-                      });
-                    },
-                  ),
-                  CheckboxListTile(
-                    title: const Text('Lacak Nomor Batch'),
-                    value: _trackBatch,
-                    onChanged: (value) {
-                      setState(() {
-                        _trackBatch = value ?? false;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              
-              ElevatedButton(
-                onPressed: _saveProduct,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+              AppCard(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: ExpansionTile(
+                  title: const Text('Pengaturan Lanjutan (Opsional)'),
+                  children: [
+                    CheckboxListTile(
+                      title: const Text('Lacak Tanggal Kadaluwarsa'),
+                      value: _trackExpiry,
+                      onChanged: (value) {
+                        setState(() {
+                          _trackExpiry = value ?? false;
+                        });
+                      },
+                    ),
+                    CheckboxListTile(
+                      title: const Text('Lacak Nomor Batch'),
+                      value: _trackBatch,
+                      onChanged: (value) {
+                        setState(() {
+                          _trackBatch = value ?? false;
+                        });
+                      },
+                    ),
+                  ],
                 ),
-                child: const Text('Simpan'),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              
+              AppButton(
+                label: 'Simpan',
+                onPressed: _saveProduct,
+                variant: AppButtonVariant.primary,
+                isFullWidth: true,
               ),
             ],
           ),
@@ -394,26 +421,22 @@ class _AddUnitDialogState extends State<_AddUnitDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tambah Satuan Lain'),
+    return AppDialog(
+      title: 'Tambah Satuan Lain',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
+          AppTextField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'Nama Satuan Baru',
-              hintText: 'Roll, Lusin, dll',
-            ),
+            labelText: 'Nama Satuan Baru',
+            hintText: 'Roll, Lusin, dll',
           ),
-          const SizedBox(height: 16),
-          TextField(
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
             controller: _conversionController,
+            labelText: 'Kuantitas Konversi',
+            hintText: '25 (artinya 1 Roll = 25 Meter)',
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Kuantitas Konversi',
-              hintText: '25 (artinya 1 Roll = 25 Meter)',
-            ),
           ),
         ],
       ),
@@ -463,8 +486,8 @@ class _AddPriceDialogState extends State<_AddPriceDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Tambah Harga Jual'),
+    return AppDialog(
+      title: 'Tambah Harga Jual',
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -485,13 +508,11 @@ class _AddPriceDialogState extends State<_AddPriceDialog> {
               });
             },
           ),
-          const SizedBox(height: 16),
-          TextField(
+          const SizedBox(height: AppSpacing.md),
+          AppTextField(
             controller: _priceController,
+            labelText: 'Harga Jual',
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Harga Jual',
-            ),
           ),
         ],
       ),

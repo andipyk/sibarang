@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
+import '../../../core/theme/app_theme.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../widgets/common/app_card.dart';
+import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/common/error_state.dart';
 import '../../../core/utils/date_formatter.dart';
 
 class StockCardScreen extends ConsumerStatefulWidget {
@@ -27,14 +31,13 @@ class _StockCardScreenState extends ConsumerState<StockCardScreen> {
         children: [
           // Product Selector
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: productsAsync.when(
               data: (products) {
                 return DropdownButtonFormField<String>(
                   value: _selectedProductId,
                   decoration: const InputDecoration(
                     labelText: 'Pilih Barang',
-                    border: OutlineInputBorder(),
                   ),
                   items: products.map((product) {
                     return DropdownMenuItem(
@@ -49,8 +52,8 @@ class _StockCardScreenState extends ConsumerState<StockCardScreen> {
                   },
                 );
               },
-              loading: () => const CircularProgressIndicator(),
-              error: (_, __) => const Text('Error'),
+              loading: () => const LoadingIndicator(),
+              error: (_, __) => const ErrorState(message: 'Gagal memuat data produk'),
             ),
           ),
           // Stock Card Table
@@ -146,30 +149,23 @@ class _StockCardTableState extends ConsumerState<_StockCardTable> {
         return Column(
           children: [
             // Current Stock Summary
-            Card(
-              margin: const EdgeInsets.all(16),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Stok Saat Ini:',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+            AppCard(
+              margin: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Stok Saat Ini:',
+                    style: AppTextStyles.h5,
+                  ),
+                  Text(
+                    '$_currentStock ${product.baseUnit}',
+                    style: AppTextStyles.h4.copyWith(
+                      color: AppColors.primary,
                     ),
-                    Text(
-                      '$_currentStock ${product.baseUnit}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             // Table
@@ -213,8 +209,13 @@ class _StockCardTableState extends ConsumerState<_StockCardTable> {
           ],
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, stack) => Center(child: Text('Error: $error')),
+      loading: () => const Center(child: LoadingIndicator()),
+      error: (error, stack) => ErrorState(
+        message: error.toString(),
+        onRetry: () {
+          ref.refresh(productProvider(widget.productId));
+        },
+      ),
     );
   }
 }
