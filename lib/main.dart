@@ -2,12 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/logger.dart';
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/screens/auth/login_screen.dart';
 import 'presentation/screens/home/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize logger
+  await logger.initialize(
+    logLevel: LogLevel.debug, // Use info in production
+    enableFileLogging: true,
+  );
+  logger.info('Application started', tag: 'APP');
   
   // Initialize SharedPreferences
   final prefs = await SharedPreferences.getInstance();
